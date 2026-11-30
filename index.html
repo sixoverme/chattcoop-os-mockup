@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Chattanooga Community Co-op</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fbf7ef; --paper:#fff; --ink:#2e2417; --brown:#7b4a22; --muted:#7d7264; --line:#eadfcd;
+  --teal:#0b7574; --teal-soft:#e2f1ef; --sage:#d6e2bb; --sage-deep:#5f7f2f;
+  --carrot:#d4622a; --carrot-soft:#fbe6da; --ok:#2f7d4f; --ok-soft:#e2f1e7; --warn:#a8581c; --warn-soft:#fbeadb;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{font-family:'Maven Pro',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--cream);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+.num{font-variant-numeric:tabular-nums}
+
+/* walkthrough bar */
+.mock{position:sticky;top:0;z-index:60;background:#2a1e14;color:#efe4d3;display:flex;align-items:center;gap:12px;padding:8px 14px;height:48px}
+.mock .tag{font-weight:800;font-size:13px;letter-spacing:.04em;white-space:nowrap;color:#f0b48a}
+.steps{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.step{border:1px solid #4d3b2b;background:transparent;color:#d6c7b1;border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.step b{color:#f0b48a;font-weight:700;margin-right:6px}
+.step.on{background:#efe4d3;color:#2a1e14;border-color:#efe4d3}
+.step.on b{color:var(--carrot)}
+.arrows{display:flex;gap:6px}
+.arrows button{width:32px;height:32px;border-radius:50%;border:1px solid #4d3b2b;background:transparent;color:#efe4d3;font-size:16px;line-height:1}
+
+.view{display:none}
+.view.on{display:block}
+
+/* buttons */
+.btn{font-weight:700;border-radius:11px;padding:10px 16px;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.btn.primary{background:var(--carrot);border-color:var(--carrot);color:#fff}
+.btn.primary:hover{filter:brightness(.95)}
+.btn.soft{background:var(--teal-soft);border-color:transparent;color:var(--teal)}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:9px}
+.btn.block{width:100%;padding:14px 16px;font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#f1ebe0;color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.teal{background:var(--teal-soft);color:var(--teal)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.carrot{background:var(--carrot-soft);color:var(--carrot)}
+
+/* ---------- public site ---------- */
+.site-head{background:#fff;border-bottom:1px solid var(--line)}
+.site-head .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:12px 28px}
+.site-head img{height:58px;display:block}
+.site-nav{display:flex;gap:22px;flex:1;font-weight:600}
+.site-nav a{text-decoration:none;color:var(--ink);white-space:nowrap}
+.site-nav a.on{color:var(--teal)}
+.cart-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700}
+.cart-btn .count{background:var(--carrot);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+.signin{font-weight:600;color:var(--muted);background:none;border:0}
+
+.hero{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:center;padding:52px 28px 44px}
+.hero h1{font-size:46px;line-height:1.05;letter-spacing:-.01em;color:var(--brown);font-weight:800}
+.hero p.lede{font-size:18px;color:var(--muted);margin:16px 0 22px;max-width:30em}
+.facts{display:grid;grid-template-columns:repeat(2,max-content);gap:8px;margin-top:22px}
+.fact{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.fact b{display:block;font-size:12px;color:var(--teal);text-transform:uppercase;letter-spacing:.05em}
+.crate{background:var(--sage);border-radius:28px;padding:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;box-shadow:inset 0 -10px 0 rgba(95,127,47,.25)}
+.crate div{background:#fbf7ef;border-radius:18px;aspect-ratio:1;display:grid;place-items:center}
+.crate svg{width:62%;height:62%}
+.crate div:nth-child(odd){transform:rotate(-2deg)}
+.crate div:nth-child(3n){transform:rotate(2deg)}
+
+.owners-band{background:var(--teal);color:#fff}
+.owners-band .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr auto;gap:28px;align-items:center;padding:22px 28px}
+.owners-band h3{font-size:20px;font-weight:700}
+.owners-band p{opacity:.85;font-size:14px}
+.bar{height:12px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:#f0b48a;border-radius:999px}
+.bar-label{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;opacity:.9}
+.owners-band .btn{background:#fff;color:var(--teal);border-color:#fff}
+
+.shop{max-width:1180px;margin:0 auto;padding:38px 28px 60px}
+.shop-top{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px;flex-wrap:wrap}
+.shop-top h2{font-size:28px;color:var(--brown)}
+.shop-top p{color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.card .art{height:128px;display:grid;place-items:center}
+.card .art svg{width:76px;height:76px}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card h4{font-size:16px}
+.card .meta{font-size:13px;color:var(--muted)}
+.card .price{display:flex;align-items:baseline;gap:8px;margin:8px 0 10px}
+.card .price .own{font-weight:800;font-size:17px;color:var(--teal)}
+.card .price .own small{font-weight:600;font-size:12px}
+.card .price .reg{font-size:13px;color:var(--muted)}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.added{background:var(--ok-soft)!important;color:var(--ok)!important}
+.site-foot{background:#2a1e14;color:#d6c7b1}
+.site-foot .in{max-width:1180px;margin:0 auto;padding:28px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.site-foot img{width:72px;height:72px;border-radius:50%;background:#fff}
+.site-foot b{color:#fff;display:block;font-size:16px}
+.site-foot .links{margin-left:auto;display:flex;gap:18px;font-size:14px}
+
+/* checkout + join */
+.wrap{max-width:1080px;margin:0 auto;padding:34px 28px 60px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+.wrap h1{font-size:30px;color:var(--brown);margin-bottom:18px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.box h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;background:#fff}
+.opt b{display:block}
+.opt span{font-size:13px;color:var(--muted)}
+.opt.on{border-color:var(--teal);background:var(--teal-soft)}
+.split{margin-top:12px;border-radius:12px;background:var(--cream);padding:12px 14px;display:grid;gap:6px;font-size:14px}
+.split div{display:flex;justify-content:space-between}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:4px}
+.check input{width:18px;height:18px;accent-color:var(--teal)}
+.summary .who{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.summary .who .badge{width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800}
+.summary .who b{display:block}
+.summary .who span{font-size:13px;color:var(--muted)}
+.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.line:last-of-type{border-bottom:0}
+.line .q{color:var(--muted)}
+.totals{margin-top:10px;display:grid;gap:6px;font-size:14px}
+.totals div{display:flex;justify-content:space-between}
+.totals .save{color:var(--ok);font-weight:700}
+.totals .grand{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.done{text-align:center;padding:40px 20px}
+.done .tick{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px;font-size:30px;font-weight:800}
+.done h2{color:var(--brown);font-size:26px}
+.done p{color:var(--muted);margin-top:6px}
+.field{display:grid;gap:5px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:700;color:var(--muted)}
+.field input,.field select{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;background:#fff}
+.field input:focus{outline:2px solid var(--teal);border-color:transparent}
+.shares{display:grid;gap:10px;margin-bottom:16px}
+.shares .opt{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.shares .opt .amt{font-size:20px;font-weight:800;color:var(--brown);white-space:nowrap}
+.goal{background:var(--teal);color:#fff;border-radius:var(--r);padding:24px}
+.goal .big{font-size:54px;font-weight:800;line-height:1}
+.goal .bar{margin-top:16px}
+.goal ul{list-style:none;margin-top:20px;display:grid;gap:10px;font-size:15px}
+.goal li{display:flex;gap:10px}
+.goal li::before{content:"";width:8px;height:8px;border-radius:50%;background:#f0b48a;margin-top:7px;flex:none}
+
+/* ---------- office shell ---------- */
+.shell{display:grid;grid-template-columns:228px 1fr;min-height:calc(100vh - 48px)}
+.side{background:#fff;border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:48px;height:calc(100vh - 48px);display:flex;flex-direction:column;gap:4px}
+.side .org{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}
+.side .org img{width:40px;height:40px}
+.side .org b{display:block;font-size:14px;line-height:1.1}
+.side .org span{font-size:12px;color:var(--muted)}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+.side a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none;opacity:.75}
+.side a.on{background:var(--teal-soft);color:var(--teal)}
+.side .sep{height:1px;background:var(--line);margin:8px 6px}
+.side .me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px 8px 2px;font-size:13px}
+.side .me i{width:30px;height:30px;border-radius:50%;background:var(--carrot);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+.main{padding:22px 32px 48px;min-width:0}
+.topbar{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.topbar input{flex:1;max-width:420px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px 9px 36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237d7264' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px 50%}
+.topbar .wk{margin-left:auto;font-weight:700;color:var(--muted);font-size:14px}
+.ptitle{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.ptitle h1{font-size:28px;color:var(--brown);line-height:1.1}
+.ptitle p{color:var(--muted)}
+.next{background:#fff;border:1px solid var(--line);border-left:5px solid var(--carrot);border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.next .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--carrot)}
+.next h2{font-size:19px}
+.next .btn{margin-left:auto}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:18px}
+.panel h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 a{font-size:13px;text-transform:none;letter-spacing:0;font-weight:600;text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid #f3ece0;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td .sub{display:block;font-size:12px;color:var(--muted)}
+td .sub.hide-lg{display:none}
+.mini{display:grid;gap:8px}
+.mini .it{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.mini .it span{color:var(--muted);font-size:13px}
+.temp{font-weight:800;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.stat b{display:block;font-size:26px;margin:2px 0}
+.stat small{color:var(--muted);font-size:13px}
+.drive{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:18px}
+.drive .goal .big{font-size:46px}
+.mixes{display:grid;gap:12px}
+.mix{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mix b{font-size:22px}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.unit h4{font-size:16px}
+.unit .now{font-size:40px;font-weight:800;margin:6px 0 2px}
+.unit .rng{font-size:13px;color:var(--muted);margin-bottom:12px}
+.logform{display:flex;gap:10px;align-items:end;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:18px}
+.logform .field{margin:0}
+.logform input{width:110px}
+.loc{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-weight:600}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;background:rgba(42,30,20,.45);display:none;place-items:center;z-index:80;padding:20px}
+.scrim.on{display:grid}
+.modal{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:420px}
+.modal h2{font-size:20px;color:var(--brown);margin-bottom:14px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#2a1e14;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;z-index:90;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- phone stages ---------- */
+.stage{min-height:calc(100vh - 48px);background:var(--sage);display:flex;gap:44px;justify-content:center;align-items:flex-start;padding:34px 24px 50px;flex-wrap:wrap}
+.cap{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sage-deep);margin:0 0 10px 6px}
+.phone{width:340px;height:680px;background:#1d1a16;border-radius:44px;padding:11px;box-shadow:0 24px 50px rgba(46,36,23,.25)}
+.phone .scr{background:#fff;border-radius:34px;height:100%;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:12px 22px 4px;font-size:12px;font-weight:700}
+.thead{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 10px;border-bottom:1px solid #eee}
+.thead .av{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.thead .av img{width:40px;height:40px}
+.thead b{font-size:13px}
+.thread{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column}
+.msg{max-width:80%;padding:9px 12px;border-radius:18px;margin:3px 0;font-size:14px;white-space:pre-line;line-height:1.35}
+.msg.in{background:#ebe6dd;align-self:flex-start;border-bottom-left-radius:6px}
+.msg.out{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.day{align-self:center;font-size:11px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+.photo{width:170px;height:110px;border-radius:12px;background:linear-gradient(160deg,#c9b79c,#8f7a5c);margin-top:6px;position:relative}
+.photo::after{content:"";position:absolute;left:28px;bottom:16px;width:52px;height:44px;background:#e9dcc4;border-radius:6px;box-shadow:58px 6px 0 -4px #cfe1b4}
+.compose{display:flex;gap:8px;padding:10px 12px 18px;border-top:1px solid #eee;align-items:center}
+.compose .fake{flex:1;border:1px solid #ddd;border-radius:999px;padding:8px 14px;font-size:14px;color:#999}
+.compose .fake.ready{color:var(--ink)}
+.compose button{width:34px;height:34px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-weight:800}
+.compose button:disabled{background:#cfd6d6}
+.portal{width:440px;max-width:100%;background:#fff;border-radius:18px;box-shadow:0 24px 50px rgba(46,36,23,.18);overflow:hidden}
+.portal .ph{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.portal .ph img{width:36px;height:36px}
+.portal .ph b{display:block}
+.portal .ph span{font-size:13px;color:var(--muted)}
+.portal .ph .pill{margin-left:auto}
+.portal .pb{padding:16px 18px}
+.prow{display:grid;grid-template-columns:1fr 70px 76px 54px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f3ece0;font-size:14px}
+.prow.h{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.prow input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:right}
+.prow .sold{text-align:right;font-weight:700;color:var(--ok)}
+.portal .foot{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--cream);font-size:14px}
+.map{height:200px;flex:none}
+.stopcard{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.stopcard .k{font-size:12px;font-weight:800;color:var(--carrot);text-transform:uppercase;letter-spacing:.06em}
+.stopcard h3{font-size:20px}
+.stopcard .addr{color:var(--muted)}
+.stopcard .bags{display:flex;gap:6px;margin:4px 0}
+.stopcard .note{background:var(--cream);border-radius:10px;padding:9px 11px;font-size:14px}
+.stopcard .acts{margin-top:auto;display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.prog{height:5px;background:#eee}
+.prog i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.dhead{padding:4px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+.dhead b{font-size:15px}
+.dhead span{font-size:13px;color:var(--muted)}
+
+/* ---------- register ---------- */
+.pos{display:grid;grid-template-columns:1fr 390px;height:calc(100vh - 48px);background:#f3ede2}
+.pos-left{display:flex;flex-direction:column;min-width:0}
+.pos-top{display:flex;align-items:center;gap:14px;padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.pos-top img{width:36px;height:36px}
+.pos-top b{font-size:16px}
+.pos-top span{color:var(--muted);font-size:14px}
+.pos-top .chips{margin-left:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:18px 20px;overflow-y:auto;align-content:start}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:142px}
+.tile svg{width:44px;height:44px;margin-bottom:4px}
+.tile b{font-size:15px;line-height:1.15}
+.tile span{font-size:13px;color:var(--muted)}
+.tile:active{transform:scale(.98)}
+.ticket{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ticket .tt{padding:16px 18px;border-bottom:1px solid var(--line)}
+.ownerbox{display:flex;align-items:center;gap:10px;background:var(--teal-soft);border-radius:12px;padding:10px 12px}
+.ownerbox .badge{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.ownerbox b{display:block;font-size:14px}
+.ownerbox span{font-size:12px;color:var(--teal)}
+.ownerbox button{margin-left:auto;border:0;background:none;color:var(--teal);font-weight:700;font-size:13px}
+.ownerbox.off{background:var(--cream)}
+.ownerbox.off .badge{background:#cfc4b2}
+.ownerbox.off span{color:var(--muted)}
+.tlines{flex:1;overflow-y:auto;padding:6px 18px}
+.tline{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px;align-items:center}
+.tline .qty{background:var(--cream);border-radius:7px;text-align:center;font-weight:800;font-size:13px;padding:2px 0}
+.tline .nm small{display:block;color:var(--muted);font-size:12px}
+.tfoot{padding:14px 18px 18px;border-top:1px solid var(--line);display:grid;gap:8px}
+.tfoot .row{display:flex;justify-content:space-between;font-size:14px}
+.tfoot .row.big{font-size:22px;font-weight:800}
+.tenders{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.tender{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-weight:700;font-size:14px}
+.tender.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.paid{position:absolute;inset:0;background:rgba(255,255,255,.97);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:30px}
+.paid.on{display:flex}
+.paid .tick{width:72px;height:72px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:34px;font-weight:800}
+.paid h2{color:var(--brown)}
+.paid p{color:var(--muted)}
+
+/* ---------- phone widths ---------- */
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding:30px 18px;gap:26px}
+  .hero h1{font-size:34px}
+  .facts{grid-template-columns:1fr 1fr}
+  .crate{grid-template-columns:repeat(5,1fr);padding:14px;gap:8px;border-radius:20px}
+  .crate div:nth-child(n+6){display:none}
+  .site-head .in{padding:10px 16px;gap:12px;flex-wrap:wrap}
+  .site-head img{height:46px}
+  .site-nav{order:3;flex-basis:100%;gap:16px;font-size:14px;overflow-x:auto}
+  .signin{display:none}
+  .cart-btn{margin-left:auto}
+  .owners-band .in{grid-template-columns:1fr;gap:14px;padding:20px 18px}
+  .shop{padding:28px 18px 40px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card .art{height:96px}
+  .card .art svg{width:56px;height:56px}
+  .card .body{padding:10px 11px 12px}
+  .card h4{font-size:15px}
+  .wrap{grid-template-columns:1fr;padding:24px 16px 40px;gap:0}
+  .opts{grid-template-columns:1fr}
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:55;gap:0}
+  .side .org,.side .sep,.side .me,.side a.deskonly{display:none}
+  .side a{flex-direction:column;gap:3px;font-size:11px;padding:6px 8px}
+  .main{padding:16px 16px 90px}
+  .topbar input{max-width:none}
+  .topbar .wk{display:none}
+  .cols,.drive{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .units{grid-template-columns:1fr}
+  .next{flex-wrap:wrap}
+  .next .btn{margin-left:0;width:100%}
+  .hide-sm{display:none}
+  td .sub.hide-lg{display:block}
+  .stage{padding:16px 10px 40px;gap:28px}
+  .phone{width:100%;max-width:360px;height:640px}
+  .pos{grid-template-columns:1fr;height:auto}
+  .pos-top{flex-wrap:wrap}
+  .pos-top .chips{margin-left:0;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}
+  .tiles{grid-template-columns:repeat(2,1fr);padding:12px}
+  .ticket{position:relative;min-height:560px;border-left:0;border-top:1px solid var(--line)}
+  .mock .tag{display:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-greens" viewBox="0 0 64 64"><path d="M32 58C15 47 7 29 17 12c12-7 31-3 37 11 5 16-7 31-22 35z" fill="#4f8a3a"/><path d="M32 58c-2-17-4-31-11-44M30 41l14-10M28 30l11-10M31 50l15-8" stroke="#d3e6ad" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-sweetpot" viewBox="0 0 64 64"><ellipse cx="32" cy="34" rx="25" ry="13" transform="rotate(-22 32 34)" fill="#b4562e"/><path d="M7 47l-4 3M57 21l4-3" stroke="#7b4a22" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="36" r="1.6" fill="#7a3416"/><circle cx="36" cy="30" r="1.6" fill="#7a3416"/><circle cx="42" cy="36" r="1.6" fill="#7a3416"/></symbol>
+  <symbol id="i-squash" viewBox="0 0 64 64"><path d="M27 9h10v4c0 6 2 10 6 16 7 10 7 19 0 25-6 6-16 6-22 0-7-6-7-15 0-25 4-6 6-10 6-16z" fill="#e2b061"/><rect x="29.5" y="3" width="5" height="8" rx="2" fill="#6b4a2a"/><path d="M26 48c3 3 9 3 12 0" stroke="#c98f3a" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 64 64"><path d="M32 19c-7-6-21-4-23 10-2 14 8 28 16 28 3 0 4-2 7-2s4 2 7 2c8 0 18-14 16-28-2-14-16-16-23-10z" fill="#7a1f2b"/><path d="M32 19c0-6 2-10 5-13" stroke="#5a3a1a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 13c5-6 12-6 15-3-4 5-10 6-15 3z" fill="#5f8f3a"/><path d="M18 30c1-4 4-7 8-7" stroke="#b5475a" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-eggs" viewBox="0 0 64 64"><ellipse cx="24" cy="36" rx="12" ry="16" fill="#f6ead3" stroke="#c9a77a" stroke-width="2"/><ellipse cx="42" cy="39" rx="11" ry="14" fill="#d9a36a"/></symbol>
+  <symbol id="i-milk" viewBox="0 0 64 64"><path d="M24 6h16v8l6 10v32a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V24l6-10z" fill="#fff" stroke="#2f6f8f" stroke-width="2.6" stroke-linejoin="round"/><rect x="18.5" y="30" width="27" height="14" fill="#cfe6ef"/><rect x="24" y="4" width="16" height="5" rx="1.5" fill="#2f6f8f"/></symbol>
+  <symbol id="i-bread" viewBox="0 0 64 64"><path d="M7 35c0-12 11-19 25-19s25 7 25 19v13a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4z" fill="#c98a45"/><path d="M19 27l6 8M30 25l6 8M41 27l6 8" stroke="#f2d4a3" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-honey" viewBox="0 0 64 64"><rect x="15" y="20" width="34" height="37" rx="7" fill="#e8a32c"/><rect x="17" y="11" width="30" height="10" rx="3" fill="#7b4a22"/><rect x="21" y="32" width="22" height="13" rx="3" fill="#fbe7b5"/><path d="M27 38.5h10" stroke="#c98a2a" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-beef" viewBox="0 0 64 64"><rect x="7" y="15" width="50" height="36" rx="7" fill="#ebe5dc"/><path d="M17 27c8-7 27-7 31 3 2 9-8 13-18 13s-17-8-13-16z" fill="#b8434a"/><circle cx="25" cy="30" r="2" fill="#e8a2a6"/><circle cx="36" cy="34" r="2" fill="#e8a2a6"/><circle cx="31" cy="27" r="1.6" fill="#e8a2a6"/></symbol>
+  <symbol id="i-soap" viewBox="0 0 64 64"><rect x="10" y="26" width="42" height="24" rx="9" fill="#e7dff2" stroke="#8d7bb0" stroke-width="2.4"/><circle cx="47" cy="16" r="5" fill="none" stroke="#8d7bb0" stroke-width="2.2"/><circle cx="37" cy="11" r="3" fill="none" stroke="#8d7bb0" stroke-width="2"/><path d="M20 36h14" stroke="#8d7bb0" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="mock">
+  <span class="tag">chattcoopOS</span>
+  <nav class="steps" id="steps"></nav>
+  <div class="arrows"><button id="prev" aria-label="Previous">&#8249;</button><button id="next" aria-label="Next">&#8250;</button></div>
+</header>
+
+<!-- ========== 1. FARMER ========== -->
+<section class="view" id="v-farmer">
+  <div class="stage">
+    <div>
+      <div class="cap">By text</div>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>4:02</span><span>●●● 5G</span></div>
+        <div class="thead"><div class="av"><img src="assets/seal.png" alt=""></div><b>Chatt Co-op</b></div>
+        <div class="thread" id="sms"></div>
+        <div class="compose"><div class="fake" id="smsDraft">Text message</div><button id="smsSend" disabled aria-label="Send">&#8593;</button></div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Or log in</div>
+      <div class="portal">
+        <div class="ph"><img src="assets/seal.png" alt=""><div><b>Low Gap Farm</b><span>Friday drop-off, Dec 4</span></div><span class="pill warn" id="portalState">Not posted yet</span></div>
+        <div class="pb">
+          <div class="prow h"><span>Item</span><span style="text-align:right">Have</span><span style="text-align:right">Price</span><span style="text-align:right">Sold</span></div>
+          <div id="portalRows"></div>
+          <button class="btn soft small" style="margin-top:12px">+ Add an item</button>
+        </div>
+        <div class="foot"><span>Orders close Wednesday at 9</span><b class="num" id="portalSold"></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2. SHOP ========== -->
+<section class="view" id="v-shop">
+  <div class="site-head"><div class="in">
+    <a href="#shop"><img src="assets/logo.png" alt="The Chattanooga Community Co-op"></a>
+    <nav class="site-nav"><a href="#shop" class="on">Shop this week</a><a href="#shop">Pop-ups</a><a href="#join">Become an owner</a><a href="#shop">About</a></nav>
+    <button class="signin">Sign in</button>
+    <a href="#checkout" class="cart-btn" style="text-decoration:none;color:inherit">Basket <span class="count" id="cartCount">0</span></a>
+  </div></div>
+
+  <div class="hero">
+    <div>
+      <h1>Grown up the road.<br>Packed by your neighbors.</h1>
+      <p class="lede">Eight farms this week, collards to wildflower honey. Owners pay less on everything.</p>
+      <button class="btn primary" id="shopNow" style="padding:14px 22px;font-size:16px">Shop this week</button>
+      <div class="facts">
+        <div class="fact"><b>Order by</b>Wednesday 9pm</div>
+        <div class="fact"><b>Pick up</b>Friday 4 to 7, Southside or East Lake</div>
+        <div class="fact"><b>Pop-up</b>Saturday 9 to 1</div>
+        <div class="fact"><b>Delivery</b>$5 to your door</div>
+      </div>
+    </div>
+    <div class="crate" id="crate"></div>
+  </div>
+
+  <div class="owners-band"><div class="in">
+    <div><h3><span class="ownerCount">312</span> owners so far</h3><p>At 2,000 we open the store.</p></div>
+    <div><div class="bar"><i class="ownerBar"></i></div><div class="bar-label"><span><span class="ownerCount">312</span> owners</span><span>2,000</span></div></div>
+    <a href="#join" class="btn" style="text-decoration:none">Become an owner</a>
+  </div></div>
+
+  <div class="shop" id="shopGrid">
+    <div class="shop-top">
+      <div><h2>This week</h2><p>Order by Wednesday, Dec 2 at 9pm</p></div>
+      <div class="chips" id="shopChips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <footer class="site-foot"><div class="in">
+    <img src="assets/seal.png" alt="">
+    <div><b>Community is our middle name.</b>Member-owned since day one. Chattanooga, TN.</div>
+    <div class="links"><span>Pop-ups</span><span>Volunteer</span><span>Sell with us</span><span>Bylaws</span></div>
+  </div></footer>
+</section>
+
+<!-- ========== 2b. JOIN ========== -->
+<section class="view" id="v-join">
+  <div class="site-head"><div class="in">
+    <a href="#shop"><img src="assets/logo.png" alt="The Chattanooga Community Co-op"></a>
+    <nav class="site-nav"><a href="#shop">Shop this week</a><a href="#shop">Pop-ups</a><a href="#join" class="on">Become an owner</a><a href="#shop">About</a></nav>
+    <button class="signin">Sign in</button>
+    <a href="#checkout" class="cart-btn" style="text-decoration:none;color:inherit">Basket <span class="count cartCount2">0</span></a>
+  </div></div>
+  <div class="wrap" id="joinWrap">
+    <div id="joinForm">
+      <h1>Own a piece of it.</h1>
+      <div class="box">
+        <h3>Pick your share</h3>
+        <div class="shares" id="shares">
+          <button class="opt on" data-share="200"><div><b>Pay it all now</b><span>One share, yours for life</span></div><span class="amt">$200</span></button>
+          <button class="opt" data-share="40"><div><b>$40 a year for 5 years</b><span>Same share, spread out</span></div><span class="amt">$40</span></button>
+          <button class="opt" data-share="20y"><div><b>$20 a year for 10 years</b><span>Same share, spread further</span></div><span class="amt">$20</span></button>
+          <button class="opt" data-share="20"><div><b>The $20 share</b><span>Same vote, same prices. Pick it if $200 doesn't fit right now.</span></div><span class="amt">$20</span></button>
+        </div>
+        <div class="field"><label>Name</label><input id="jName" placeholder="First and last"></div>
+        <div class="field"><label>Phone or email</label><input id="jContact" placeholder="So we can reach you"></div>
+        <div class="field"><label>Neighborhood</label><input id="jHood" list="hoods" placeholder="Start typing"></div>
+        <datalist id="hoods"><option>Alton Park</option><option>Brainerd</option><option>East Chattanooga</option><option>East Lake</option><option>Highland Park</option><option>Hixson</option><option>North Shore</option><option>Red Bank</option><option>Southside</option><option>St. Elmo</option></datalist>
+        <button class="btn primary block" id="joinBtn">Become owner #313</button>
+      </div>
+    </div>
+    <div>
+      <div class="goal">
+        <div class="big"><span class="ownerCount">312</span></div>
+        <div>owners so far</div>
+        <div class="bar"><i class="ownerBar"></i></div>
+        <div class="bar-label"><span>Today</span><span>2,000 opens the store</span></div>
+        <ul>
+          <li>One owner, one vote, whatever you paid</li>
+          <li>Owner prices on everything, starting today</li>
+          <li>A share of the surplus in good years</li>
+          <li>A say in where the store goes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. CHECKOUT ========== -->
+<section class="view" id="v-checkout">
+  <div class="site-head"><div class="in">
+    <a href="#shop"><img src="assets/logo.png" alt="The Chattanooga Community Co-op"></a>
+    <nav class="site-nav"><a href="#shop">Shop this week</a><a href="#shop">Pop-ups</a><a href="#join">Become an owner</a><a href="#shop">About</a></nav>
+    <button class="signin" style="color:var(--teal)">Keisha M.</button>
+    <a href="#checkout" class="cart-btn" style="text-decoration:none;color:inherit">Basket <span class="count cartCount2">0</span></a>
+  </div></div>
+  <div class="wrap" id="coWrap">
+    <div>
+      <h1>Checkout</h1>
+      <div class="box">
+        <h3>Getting it</h3>
+        <div class="opts" id="getOpts">
+          <button class="opt on" data-get="Southside"><b>Southside pickup</b><span>Friday 4 to 7</span></button>
+          <button class="opt" data-get="East Lake"><b>East Lake pickup</b><span>Friday 4 to 7</span></button>
+          <button class="opt" data-get="pop-up"><b>Saturday pop-up</b><span>9 to 1</span></button>
+          <button class="opt" data-get="delivery"><b>Bring it to me</b><span>Friday afternoon, $5</span></button>
+        </div>
+      </div>
+      <div class="box">
+        <h3>Paying</h3>
+        <div class="opts" id="payOpts">
+          <button class="opt on" data-pay="snap"><b>SNAP EBT + card</b><span>EBT covers the food</span></button>
+          <button class="opt" data-pay="card"><b>Card</b><span>Debit or credit</span></button>
+        </div>
+        <div class="split" id="split"></div>
+        <label class="check" style="margin-top:14px"><input type="checkbox" id="roundup" checked> Round up for the Southside community fridge</label>
+      </div>
+    </div>
+    <div>
+      <div class="box summary">
+        <div class="who"><div class="badge">KM</div><div><b>Keisha M.</b><span>Owner #0218</span></div></div>
+        <div id="coLines"></div>
+        <div class="totals" id="coTotals"></div>
+        <button class="btn primary block" id="placeOrder" style="margin-top:16px">Place order</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OFFICE SHELL (week, owners, vendors, storage, money) ========== -->
+<section class="view" id="v-office">
+  <div class="shell">
+    <aside class="side">
+      <div class="org"><img src="assets/seal.png" alt=""><div><b>Chatt Co-op</b><span>Back office</span></div></div>
+      <a href="#week" data-page="week"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>This week</a>
+      <a href="#owners" data-page="owners"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.5 0 4 1.6 4.6 4.5"/></svg>Owners</a>
+      <a href="#vendors" data-page="vendors"><svg viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6"/><path d="M4 10v10h16V10"/><path d="M3 10c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></svg>Vendors</a>
+      <a href="#storage" data-page="storage"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M5 9h14M8 5v2M8 12v4"/></svg>Storage</a>
+      <a href="#money" data-page="money"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2.5"/><circle cx="12" cy="12.5" r="3"/><path d="M6 6V4h12v2"/></svg>Money</a>
+      <div class="sep"></div>
+      <a href="#register" class="deskonly"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="12" rx="2.5"/><path d="M7 19h10M12 15v4"/></svg>Register</a>
+      <a href="#shop" class="deskonly"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Website</a>
+      <div class="me"><i>NL</i><div><b>Nikki</b></div></div>
+    </aside>
+    <main class="main">
+      <div class="topbar"><input placeholder="Search owners, orders, vendors"><span class="wk">Week of Nov 29</span></div>
+
+      <!-- THIS WEEK -->
+      <div class="page" id="p-week">
+        <div class="ptitle"><div><h1>This week</h1><p>Thursday, Dec 3 · orders closed last night</p></div></div>
+        <div class="next">
+          <div><div class="k">Next up</div><h2>Drop-off starts tomorrow at 7. Eight vendors, 74 orders.</h2></div>
+          <button class="btn primary" id="printLists">Print pick lists</button>
+        </div>
+        <div class="cols">
+          <div class="panel">
+            <h3>Arriving Friday</h3>
+            <table>
+              <thead><tr><th>Vendor</th><th class="hide-sm">Bringing</th><th>When</th><th>Goes to</th></tr></thead>
+              <tbody id="arriving"></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="panel">
+              <h3>Coolers <a href="#storage">Storage</a></h3>
+              <div class="mini">
+                <div class="it"><div>Walk-in cooler<br><span>Checked 6:05am, NL</span></div><span class="pill ok">36°F</span></div>
+                <div class="it"><div>Chest freezer<br><span>Checked 6:06am, NL</span></div><span class="pill ok">-2°F</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Routes</h3>
+              <div class="mini" id="routes"></div>
+            </div>
+            <div class="panel">
+              <h3>Pickups</h3>
+              <div class="mini">
+                <div class="it"><div>Southside<br><span>Friday 4 to 7</span></div><b class="num">31</b></div>
+                <div class="it"><div>East Lake<br><span>Friday 4 to 7</span></div><b class="num">12</b></div>
+                <div class="it"><div>Saturday pop-up<br><span>9 to 1</span></div><b class="num">8</b></div>
+                <div class="it"><div>Delivery<br><span>3 routes</span></div><b class="num">23</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OWNERS -->
+      <div class="page" id="p-owners">
+        <div class="ptitle"><div><h1>Owners</h1><p>The road to opening the store</p></div><button class="btn primary" id="addOwner">Add an owner</button></div>
+        <div class="drive">
+          <div class="goal">
+            <div class="big"><span class="ownerCount">312</span> <span style="font-size:20px;font-weight:600;opacity:.85">of 2,000</span></div>
+            <div class="bar"><i class="ownerBar"></i></div>
+            <div class="bar-label"><span>Owner equity <b class="num" id="equity">$48,280</b></span><span>2,000 opens the store</span></div>
+          </div>
+          <div class="mixes">
+            <div class="mix"><span>$200 share</span><b class="num" id="mix200">231</b></div>
+            <div class="mix"><span>$20 share</span><b class="num" id="mix20">58</b></div>
+            <div class="mix"><span>Paying over time</span><b class="num" id="mixPlan">23</b></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Newest owners</h3>
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th class="hide-sm">Neighborhood</th><th>Share</th><th class="r">Joined</th></tr></thead>
+            <tbody id="ownerRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VENDORS -->
+      <div class="page" id="p-vendors">
+        <div class="ptitle"><div><h1>Vendors</h1><p>Eight this week</p></div><button class="btn primary" id="askVendors">Send Sunday's ask</button></div>
+        <div class="panel">
+          <table>
+            <thead><tr><th>Vendor</th><th>Talks by</th><th class="hide-sm">Drop-off</th><th class="r">This week</th></tr></thead>
+            <tbody id="vendorRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STORAGE -->
+      <div class="page" id="p-storage">
+        <div class="ptitle"><div><h1>Storage</h1><p class="loc">Southside shared kitchen, Unit 4</p></div></div>
+        <div class="logform">
+          <div class="field"><label>Unit</label><select id="logUnit"><option value="0">Walk-in cooler</option><option value="1">Chest freezer</option><option value="2">Pop-up reach-in</option></select></div>
+          <div class="field"><label>Temp °F</label><input id="logTemp" inputmode="decimal" placeholder="36"></div>
+          <button class="btn primary" id="logBtn">Log a check</button>
+        </div>
+        <div class="units" id="units"></div>
+      </div>
+
+      <!-- MONEY -->
+      <div class="page" id="p-money">
+        <div class="ptitle"><div><h1>Money</h1><p>Monday, Dec 7 · week of Nov 29</p></div></div>
+        <div class="next">
+          <div><div class="k">Next up</div><h2>Pay eight vendors <span class="num">$2,664.00</span></h2></div>
+          <button class="btn primary" id="payVendors">Send payouts</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Sales</span><b class="num">$3,445</b><small>$2,833 online · $612 pop-up</small></div>
+          <div class="stat"><span>Paid with SNAP</span><b class="num">$1,044</b><small>30% of sales</small></div>
+          <div class="stat"><span>Co-op kept</span><b class="num">$781</b><small>after vendor shares</small></div>
+          <div class="stat"><span>Owner equity</span><b class="num" id="equity2">$48,280</b><small><span class="ownerCount">312</span> owners</small></div>
+        </div>
+        <div class="panel">
+          <h3>Vendor payouts</h3>
+          <table>
+            <thead><tr><th>Vendor</th><th class="r">Sold</th><th class="r hide-sm">Co-op 20%</th><th class="r">Payout</th><th class="r">Status</th></tr></thead>
+            <tbody id="payRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ========== 5. DRIVER ========== -->
+<section class="view" id="v-driver">
+  <div class="stage">
+    <div>
+      <div class="cap">Driver</div>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>2:41</span><span>●●● 5G</span></div>
+        <div class="dhead"><div><b>Route 2 · East Lake</b><br><span id="stopOf">Stop 3 of 9</span></div><span class="pill teal">Andre</span></div>
+        <div class="prog"><i id="stopProg"></i></div>
+        <svg class="map" viewBox="0 0 320 200" id="map"></svg>
+        <div class="stopcard" id="stopCard"></div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Keisha's phone</div>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>2:41</span><span>●●● 5G</span></div>
+        <div class="thead"><div class="av"><img src="assets/seal.png" alt=""></div><b>Chatt Co-op</b></div>
+        <div class="thread" id="custSms"></div>
+        <div class="compose"><div class="fake">Text message</div><button disabled aria-label="Send">&#8593;</button></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6. REGISTER ========== -->
+<section class="view" id="v-register">
+  <div class="pos">
+    <div class="pos-left">
+      <div class="pos-top"><img src="assets/seal.png" alt=""><div><b>Register</b><br><span>Saturday pop-up</span></div><div class="chips" id="posChips"></div></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="ticket" style="position:relative">
+      <div class="tt"><div class="ownerbox" id="ownerBox"></div></div>
+      <div class="tlines" id="tlines"></div>
+      <div class="tfoot" id="tfoot"></div>
+      <div class="paid" id="paid"><div class="tick">&#10003;</div><h2>Paid</h2><p id="paidMsg"></p><button class="btn soft" id="newSale" style="margin-top:10px">New sale</button></div>
+    </div>
+  </div>
+</section>
+
+<div class="scrim" id="ownerModal"><div class="modal">
+  <h2>Add an owner</h2>
+  <div class="field"><label>Name</label><input id="mName" placeholder="First and last"></div>
+  <div class="field"><label>Neighborhood</label><input id="mHood" list="hoods" placeholder="Start typing"></div>
+  <div class="field"><label>Share</label><select id="mShare"><option value="200">$200 share</option><option value="20">$20 share</option><option value="plan">Paying over time</option></select></div>
+  <div class="acts"><button class="btn" id="mCancel">Cancel</button><button class="btn primary" id="mSave">Add owner</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function money(n){return "$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function ico(id,size){return '<svg'+(size?' width="'+size+'" height="'+size+'"':'')+'><use href="#i-'+id+'"/></svg>'}
+var toastT;function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("on")},2600)}
+
+/* ---------- data ---------- */
+var TINT={greens:"#e5efd6",sweetpot:"#f6e2d6",squash:"#f8ecd4",apple:"#f4dede",eggs:"#f6efe2",milk:"#e2eff4",bread:"#f5e7d2",honey:"#fbefcf",beef:"#f4e2e2",soap:"#ece6f4"};
+var P=[
+  {id:"collards",name:"Collard greens",unit:"bunch",price:3,farm:"Low Gap Farm",icon:"greens",snap:true,cat:"Produce"},
+  {id:"sweetpot",name:"Sweet potatoes",unit:"2 lb bag",price:4,farm:"Low Gap Farm",icon:"sweetpot",snap:true,cat:"Produce"},
+  {id:"squash",name:"Butternut squash",unit:"each",price:3.5,farm:"Low Gap Farm",icon:"squash",snap:true,cat:"Produce"},
+  {id:"apples",name:"Arkansas Black apples",unit:"3 lb bag",price:6,farm:"High Point Orchard",icon:"apple",snap:true,cat:"Produce"},
+  {id:"eggs",name:"Pastured eggs",unit:"dozen",price:6,farm:"Ruth's Ridge Eggs",icon:"eggs",snap:true,cat:"Eggs & dairy",left:4},
+  {id:"milk",name:"Whole milk",unit:"half gallon",price:5.5,farm:"Two Creeks Dairy",icon:"milk",snap:true,cat:"Eggs & dairy"},
+  {id:"beef",name:"Ground beef",unit:"1 lb",price:9,farm:"Cumberland Pasture Beef",icon:"beef",snap:true,cat:"Meat"},
+  {id:"bread",name:"Sourdough loaf",unit:"each",price:8,farm:"Cold Spring Bakehouse",icon:"bread",snap:true,cat:"Bread & pantry"},
+  {id:"honey",name:"Wildflower honey",unit:"12 oz jar",price:11,farm:"Bee Line Apiary",icon:"honey",snap:true,cat:"Bread & pantry"},
+  {id:"soap",name:"Goat milk soap",unit:"bar",price:7,farm:"Laurel & Lye",icon:"soap",snap:false,cat:"Home"}
+];
+var BY={};P.forEach(function(p){BY[p.id]=p});
+function own(p){return Math.round(p.price*90)/100}
+var CATS=["All","Produce","Eggs & dairy","Meat","Bread & pantry","Home"];
+
+/* ---------- walkthrough ---------- */
+var STEPS=[
+  {h:"farmer",d:"Sun",t:"Farmers post"},
+  {h:"shop",d:"Mon",t:"Shop opens"},
+  {h:"checkout",d:"Tue",t:"Checkout"},
+  {h:"week",d:"Thu",t:"This week"},
+  {h:"driver",d:"Fri",t:"Delivery"},
+  {h:"register",d:"Sat",t:"Pop-up register"},
+  {h:"money",d:"Mon",t:"Money"}
+];
+var VIEW={farmer:"farmer",shop:"shop",join:"join",checkout:"checkout",driver:"driver",register:"register",week:"office",owners:"office",vendors:"office",storage:"office",money:"office"};
+$("#steps").innerHTML=STEPS.map(function(s,i){return '<button class="step" data-h="'+s.h+'"><b>'+s.d+'</b>'+s.t+'</button>'}).join("");
+$$(".step").forEach(function(b){b.onclick=function(){location.hash=b.dataset.h}});
+function cur(){var h=location.hash.slice(1);return VIEW[h]?h:"farmer"}
+function stepIdx(){var h=cur();for(var i=0;i<STEPS.length;i++)if(STEPS[i].h===h)return i;return -1}
+$("#prev").onclick=function(){var i=stepIdx();location.hash=STEPS[Math.max(0,(i<0?1:i)-1)].h};
+$("#next").onclick=function(){var i=stepIdx();location.hash=STEPS[Math.min(STEPS.length-1,i+1)].h};
+document.addEventListener("keydown",function(e){if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="ArrowRight")$("#next").click();if(e.key==="ArrowLeft")$("#prev").click()});
+function route(){
+  var h=cur(),v=VIEW[h];
+  $$(".view").forEach(function(el){el.classList.toggle("on",el.id==="v-"+v)});
+  if(v==="office"){$$(".page").forEach(function(p){p.style.display=p.id==="p-"+h?"block":"none"});$$(".side a[data-page]").forEach(function(a){a.classList.toggle("on",a.dataset.page===h)})}
+  $$(".step").forEach(function(b){b.classList.toggle("on",b.dataset.h===h)});
+  var on=$(".step.on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(h==="checkout")renderCheckout();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- 1. farmer ---------- */
+var LG=[{n:"Collard greens",q:50,p:3,s:48},{n:"Sweet potatoes, 2 lb",q:40,p:4,s:40},{n:"Butternut squash",q:30,p:3.5,s:27}];
+var smsStage=0;
+function bubble(box,cls,text){var d=document.createElement("div");d.className="msg "+cls;d.textContent=text;$(box).appendChild(d);$(box).scrollTop=1e5;return d}
+function dayline(box,t){var d=document.createElement("div");d.className="day";d.textContent=t;$(box).appendChild(d)}
+function renderPortal(){
+  $("#portalRows").innerHTML=LG.map(function(r,i){return '<div class="prow"><span>'+r.n+'</span><input class="num" value="'+r.q+'" data-i="'+i+'"><input class="num" value="'+r.p.toFixed(2)+'"><span class="sold num">'+(smsStage>=2?r.s:"")+'</span></div>'}).join("");
+  var st=$("#portalState");
+  if(smsStage===0){st.className="pill warn";st.textContent="Not posted yet"}
+  else{st.className="pill ok";st.textContent=smsStage>=2?"Orders closed":"Live in the shop"}
+  var sold=LG.reduce(function(a,r){return a+r.s*r.p},0);
+  $("#portalSold").textContent=smsStage>=2?"Sold "+money(sold):"";
+}
+(function(){
+  dayline("#sms","Sunday 4:02 PM");
+  bubble("#sms","in","Hey Dana, it's the co-op. What can you bring Friday?");
+  bubble("#sms","out","60 collards, 40 bags sweet taters, 30 butternut");
+  bubble("#sms","in","Got it:\nCollards · 60 bunches · $3.00\nSweet potatoes · 40 bags · $4.00\nButternut · 30 · $3.50\nSame prices as last week. Reply YES to post, or text a change.");
+  bubble("#sms","out","make it 50 collards");
+  bubble("#sms","in","Collards now 50. Reply YES to post.");
+  $("#smsDraft").textContent="YES";$("#smsDraft").classList.add("ready");$("#smsSend").disabled=false;
+  renderPortal();
+})();
+$("#smsSend").onclick=function(){
+  if(smsStage)return;
+  smsStage=1;$("#smsSend").disabled=true;$("#smsDraft").textContent="Text message";$("#smsDraft").classList.remove("ready");
+  bubble("#sms","out","YES");
+  setTimeout(function(){bubble("#sms","in","Posted. Orders close Wednesday at 9 and I'll text your count. Drop-off Friday 7 to 7:30 at Unit 4.");renderPortal()},500);
+  setTimeout(function(){smsStage=2;dayline("#sms","Wednesday 9:01 PM");bubble("#sms","in","Orders are in. Bring Friday:\nCollards · 48\nSweet potatoes · 40\nButternut · 27\nThat's $398.50 sold. Thank you!");renderPortal()},1600);
+};
+
+/* ---------- 2. shop ---------- */
+var cart={collards:2,sweetpot:1,eggs:1,bread:1,soap:1};
+function cartN(){var n=0;for(var k in cart)n+=cart[k];return n}
+function paintCart(){var n=cartN();$("#cartCount").textContent=n;$$(".cartCount2").forEach(function(e){e.textContent=n})}
+$("#crate").innerHTML=["greens","apple","bread","eggs","sweetpot","honey","squash","milk","beef"].map(function(i){return '<div>'+ico(i)+'</div>'}).join("");
+var shopCat="All";
+function renderChips(box,curCat,fn){$(box).innerHTML=CATS.map(function(c){return '<button class="chip'+(c===curCat?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join("");$$(box+" .chip").forEach(function(b){b.onclick=function(){fn(b.dataset.c)}})}
+function renderShop(){
+  renderChips("#shopChips",shopCat,function(c){shopCat=c;renderShop()});
+  $("#grid").innerHTML=P.filter(function(p){return shopCat==="All"||p.cat===shopCat}).map(function(p){
+    return '<div class="card"><div class="art" style="background:'+TINT[p.icon]+'">'+ico(p.icon)+'</div><div class="body"><h4>'+p.name+'</h4><div class="meta">'+p.unit+' · '+p.farm+'</div>'+
+      '<div class="price"><span class="own num">'+money(own(p))+' <small>owners</small></span><span class="reg num">'+money(p.price)+'</span></div>'+
+      '<div class="row">'+(p.left?'<span class="pill carrot">'+p.left+' left</span>':'<span></span>')+'<button class="btn soft small" data-add="'+p.id+'">Add</button></div></div></div>'}).join("");
+  $$("#grid [data-add]").forEach(function(b){b.onclick=function(){var id=b.dataset.add;cart[id]=(cart[id]||0)+1;paintCart();b.textContent="Added";b.classList.add("added");setTimeout(function(){b.textContent="Add";b.classList.remove("added")},900)}});
+}
+$("#shopNow").onclick=function(){$("#shopGrid").scrollIntoView({behavior:"smooth"})};
+
+/* ---------- owners (shared) ---------- */
+var O={n:312,m200:231,m20:58,plan:23,equity:48280};
+var OWN=[
+  {no:312,n:"Tamika R.",h:"Highland Park",s:"$20 share",d:"Today"},
+  {no:311,n:"Will & Ana P.",h:"North Shore",s:"$200",d:"Nov 28"},
+  {no:310,n:"Grace H.",h:"East Lake",s:"$40 a year",d:"Nov 27"},
+  {no:309,n:"Luis M.",h:"Brainerd",s:"$200",d:"Nov 25"},
+  {no:308,n:"Shay B.",h:"Alton Park",s:"$20 share",d:"Nov 25"},
+  {no:307,n:"Robert K.",h:"Red Bank",s:"$200",d:"Nov 22"}
+];
+function paintOwners(){
+  $$(".ownerCount").forEach(function(e){e.textContent=O.n.toLocaleString()});
+  $$(".ownerBar").forEach(function(e){e.style.width=Math.max(2,O.n/2000*100)+"%"});
+  $("#equity").textContent=$("#equity2").textContent="$"+O.equity.toLocaleString();
+  $("#mix200").textContent=O.m200;$("#mix20").textContent=O.m20;$("#mixPlan").textContent=O.plan;
+  if($("#joinBtn"))$("#joinBtn").textContent="Become owner #"+(O.n+1);
+  $("#ownerRows").innerHTML=OWN.slice(0,7).map(function(o){return '<tr><td class="num">'+String(o.no).padStart(4,"0")+'</td><td><b>'+o.n+'</b></td><td class="hide-sm">'+o.h+'</td><td><span class="pill teal">'+o.s+'</span></td><td class="r">'+o.d+'</td></tr>'}).join("");
+}
+function addOwner(name,hood,share){
+  O.n++;
+  if(share==="200"){O.m200++;O.equity+=200}else if(share==="20"){O.m20++;O.equity+=20}else{O.plan++;O.equity+=(share==="20y"?20:40)}
+  OWN.unshift({no:O.n,n:name||"New owner",h:hood||"",s:share==="200"?"$200":share==="20"?"$20 share":share==="20y"?"$20 a year":"$40 a year",d:"Today"});
+  paintOwners();
+}
+var joinShare="200";
+$$("#shares .opt").forEach(function(b){b.onclick=function(){joinShare=b.dataset.share;$$("#shares .opt").forEach(function(x){x.classList.toggle("on",x===b)})}});
+$("#joinBtn").onclick=function(){
+  var nm=$("#jName").value.trim()||"Jordan T.";addOwner(nm,$("#jHood").value.trim(),joinShare);
+  $("#joinForm").innerHTML='<div class="box done"><div class="tick">&#10003;</div><h2>Welcome, owner #'+String(O.n).padStart(4,"0")+'.</h2><p>Owner prices start now. Your card comes at the next pop-up.</p><a href="#shop" class="btn primary" style="display:inline-block;margin-top:16px;text-decoration:none">Shop this week</a></div>';
+};
+
+/* ---------- 3. checkout ---------- */
+var getHow="Southside",payHow="snap",ordered=false;
+$$("#getOpts .opt").forEach(function(b){b.onclick=function(){getHow=b.dataset.get;$$("#getOpts .opt").forEach(function(x){x.classList.toggle("on",x===b)});renderCheckout()}});
+$$("#payOpts .opt").forEach(function(b){b.onclick=function(){payHow=b.dataset.pay;$$("#payOpts .opt").forEach(function(x){x.classList.toggle("on",x===b)});renderCheckout()}});
+$("#roundup").onchange=function(){renderCheckout()};
+function totals(){
+  var reg=0,ow=0,snap=0,lines=[];
+  for(var k in cart){var p=BY[k],q=cart[k];if(!q)continue;reg+=p.price*q;ow+=own(p)*q;if(p.snap)snap+=own(p)*q;lines.push({p:p,q:q})}
+  var fee=getHow==="delivery"?5:0, sub=ow+fee, ru=$("#roundup").checked?Math.round((Math.ceil(sub)-sub)*100)/100:0;
+  if($("#roundup").checked&&ru===0)ru=1;
+  return {reg:reg,ow:ow,snap:snap,fee:fee,ru:ru,total:sub+ru,lines:lines};
+}
+function renderCheckout(){
+  if(ordered)return;
+  var t=totals();
+  $("#coLines").innerHTML=t.lines.map(function(l){return '<div class="line"><span><span class="q">'+l.q+' ×</span> '+l.p.name+(l.p.snap?'':' <span class="pill">not SNAP</span>')+'</span><span class="num">'+money(own(l.p)*l.q)+'</span></div>'}).join("");
+  $("#coTotals").innerHTML='<div><span>Items</span><span class="num">'+money(t.ow)+'</span></div>'+
+    '<div class="save"><span>Owner savings</span><span class="num">'+money(t.reg-t.ow)+'</span></div>'+
+    (t.fee?'<div><span>Delivery</span><span class="num">'+money(t.fee)+'</span></div>':'')+
+    (t.ru?'<div><span>Fridge round-up</span><span class="num">'+money(t.ru)+'</span></div>':'')+
+    '<div class="grand"><span>Total</span><span class="num">'+money(t.total)+'</span></div>';
+  var sp=$("#split");
+  if(payHow==="snap"){sp.style.display="grid";sp.innerHTML='<div><span>SNAP EBT</span><b class="num">'+money(t.snap)+'</b></div><div><span>Card</span><b class="num">'+money(t.total-t.snap)+'</b></div>'}
+  else sp.style.display="none";
+}
+$("#placeOrder").onclick=function(){
+  var t=totals();ordered=true;
+  var where=getHow==="delivery"?"We'll bring it Friday afternoon.":getHow==="pop-up"?"See you Saturday at the pop-up.":"See you Friday at "+getHow+".";
+  $("#coWrap").innerHTML='<div style="grid-column:1/-1"><div class="box done"><div class="tick">&#10003;</div><h2>Order 1043 is in.</h2><p>'+where+' You saved '+money(t.reg-t.ow)+' as an owner.</p><a href="#week" class="btn soft" style="display:inline-block;margin-top:16px;text-decoration:none">See Nikki\'s side</a></div></div>';
+  cart={};paintCart();
+};
+
+/* ---------- 4. this week ---------- */
+var ARR=[
+  ["Low Gap Farm","48 collards, 40 sweet potatoes, 27 butternut","7:00","Walk-in"],
+  ["Ruth's Ridge Eggs","70 dozen eggs","7:15","Walk-in"],
+  ["Two Creeks Dairy","64 half gallons milk","7:30","Walk-in"],
+  ["Cumberland Pasture Beef","48 lb ground beef","7:45","Freezer"],
+  ["Cold Spring Bakehouse","52 sourdough loaves","8:00","Dry shelf"],
+  ["High Point Orchard","58 bags apples","8:15","Dry shelf"],
+  ["Bee Line Apiary","24 jars honey","8:30","Dry shelf"],
+  ["Laurel & Lye","14 bars soap","8:30","Dry shelf"]
+];
+$("#arriving").innerHTML=ARR.map(function(a){return '<tr><td><b>'+a[0]+'</b><span class="sub hide-lg">'+a[1]+'</span></td><td class="hide-sm">'+a[1]+'</td><td class="num">'+a[2]+'</td><td><span class="pill'+(a[3]==="Walk-in"?" teal":a[3]==="Freezer"?" teal":"")+'">'+a[3]+'</span></td></tr>'}).join("");
+var ROUTES=[["Route 1 · North Shore","8 stops","Tasha"],["Route 2 · East Lake","9 stops","Andre"],["Route 3 · Brainerd","6 stops",""]];
+function renderRoutes(){
+  $("#routes").innerHTML=ROUTES.map(function(r,i){return '<div class="it"><div>'+r[0]+'<br><span>'+r[1]+'</span></div>'+(r[2]?'<span class="pill">'+r[2]+'</span>':'<select class="btn small soft" data-r="'+i+'" style="padding:5px 8px"><option>Needs a driver</option><option>Jo B.</option><option>Marcus T.</option><option>Ellie W.</option></select>')+'</div>'}).join("");
+  $$("#routes select").forEach(function(s){s.onchange=function(){if(s.selectedIndex>0){ROUTES[+s.dataset.r][2]=s.value;renderRoutes();toast(s.value+" has Route 3")}}});
+}
+renderRoutes();
+$("#printLists").onclick=function(){toast("Pick lists ready: 8 vendors, 74 orders")};
+
+/* ---------- owners page ---------- */
+$("#addOwner").onclick=function(){$("#ownerModal").classList.add("on");$("#mName").focus()};
+$("#mCancel").onclick=function(){$("#ownerModal").classList.remove("on")};
+$("#mSave").onclick=function(){addOwner($("#mName").value.trim()||"Pop-up signup",$("#mHood").value.trim(),$("#mShare").value);$("#ownerModal").classList.remove("on");$("#mName").value=$("#mHood").value="";toast("Owner #"+String(O.n).padStart(4,"0")+" added")};
+
+/* ---------- vendors ---------- */
+var VEN=[["Low Gap Farm","Text","Fri 7:00","Posted"],["Ruth's Ridge Eggs","Text","Fri 7:15","Posted"],["Two Creeks Dairy","Login","Fri 7:30","Posted"],["Cumberland Pasture Beef","Login","Fri 7:45","Posted"],["Cold Spring Bakehouse","Login","Fri 8:00","Posted"],["High Point Orchard","Text","Fri 8:15","Posted"],["Bee Line Apiary","Text","Fri 8:30","Posted"],["Laurel & Lye","Text","Fri 8:30","Posted"]];
+$("#vendorRows").innerHTML=VEN.map(function(v){return '<tr><td><b>'+(v[0]==="Low Gap Farm"?'<a href="#farmer">'+v[0]+'</a>':v[0])+'</b></td><td><span class="pill'+(v[1]==="Text"?" carrot":" teal")+'">'+v[1]+'</span></td><td class="hide-sm num">'+v[2]+'</td><td class="r"><span class="pill ok">'+v[3]+'</span></td></tr>'}).join("");
+$("#askVendors").onclick=function(){toast("Sent to 8 vendors: what can you bring Friday?")};
+
+/* ---------- storage ---------- */
+var UNITS=[
+  {n:"Walk-in cooler",rng:"Keep 33 to 41°F",lo:33,hi:41,log:[["Thu 6:05am","36°F","NL"],["Wed 6:10pm","37°F","JB"],["Wed 6:02am","36°F","NL"]]},
+  {n:"Chest freezer",rng:"Keep 0°F or colder",lo:-30,hi:0,log:[["Thu 6:06am","-2°F","NL"],["Wed 6:11pm","-1°F","JB"],["Wed 6:03am","-2°F","NL"]]},
+  {n:"Pop-up reach-in",rng:"Keep 33 to 41°F",lo:33,hi:41,log:[["Sat 8:40am","38°F","NL"],["Sat 12:55pm","39°F","EW"]]}
+];
+function renderUnits(){
+  $("#units").innerHTML=UNITS.map(function(u){var t=parseFloat(u.log[0][1]);var ok=t>=u.lo&&t<=u.hi;
+    return '<div class="panel unit"><h4>'+u.n+'</h4><div class="now num" style="color:'+(ok?"var(--ok)":"var(--warn)")+'">'+u.log[0][1]+'</div><div class="rng">'+u.rng+'</div><div class="mini">'+u.log.slice(0,4).map(function(l){return '<div class="it"><span>'+l[0]+'</span><span>'+l[1]+' · '+l[2]+'</span></div>'}).join("")+'</div></div>'}).join("");
+}
+renderUnits();
+$("#logBtn").onclick=function(){var v=$("#logTemp").value.trim();if(!v){$("#logTemp").focus();return}var u=UNITS[+$("#logUnit").value];var d=new Date();var hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,"0");u.log.unshift(["Now "+((hh%12)||12)+":"+mm+(hh<12?"am":"pm"),v.replace(/°?F?$/,"")+"°F","NL"]);$("#logTemp").value="";renderUnits();toast(u.n+" logged")};
+
+/* ---------- money ---------- */
+var PAY=[["Low Gap Farm",462],["Ruth's Ridge Eggs",486],["Two Creeks Dairy",544],["Cumberland Pasture Beef",521],["Cold Spring Bakehouse",498],["High Point Orchard",412],["Bee Line Apiary",297],["Laurel & Lye",110]];
+var paidOut=false;
+function renderPay(){$("#payRows").innerHTML=PAY.map(function(p){return '<tr><td><b>'+p[0]+'</b></td><td class="r num">'+money(p[1])+'</td><td class="r num hide-sm">'+money(p[1]*.2)+'</td><td class="r num"><b>'+money(p[1]*.8)+'</b></td><td class="r">'+(paidOut?'<span class="pill ok">Paid</span>':'<span class="pill">Monday</span>')+'</td></tr>'}).join("")}
+renderPay();
+$("#payVendors").onclick=function(){if(paidOut)return;paidOut=true;renderPay();$("#payVendors").textContent="Sent";$("#payVendors").disabled=true;toast("$2,664.00 sent to 8 vendors")};
+
+/* ---------- 5. driver ---------- */
+var STOPS=[
+  {n:"Darnell W.",a:"2304 E 23rd St",b:["1 bag"],note:"Side door"},
+  {n:"Maria S.",a:"1911 Dodds Ave",b:["2 bags"],note:""},
+  {n:"Keisha M.",a:"2817 Bennett Ave",b:["2 bags","1 cold"],note:"Leave on the porch. The dog is friendly."},
+  {n:"Pat & Lou R.",a:"3102 4th Ave",b:["1 bag","1 cold"],note:"Ring twice"},
+  {n:"Andrea C.",a:"1406 S Lyerly St",b:["3 bags"],note:""},
+  {n:"Tom H.",a:"2600 Rossville Blvd",b:["1 bag"],note:"Apartment 4B"},
+  {n:"Bev O.",a:"1203 E 32nd St",b:["2 bags","1 cold"],note:""},
+  {n:"Yolanda F.",a:"3800 Clio Ave",b:["1 bag"],note:"Hand to her, please"},
+  {n:"Jamal K.",a:"2209 S Hawthorne St",b:["2 bags"],note:""}
+];
+var PTS=[[40,150],[72,120],[110,132],[150,98],[184,120],[214,78],[248,100],[270,60],[292,86]];
+var stopI=2,keishaDone=false;
+function renderMap(){
+  var g='<rect width="320" height="200" fill="#eef0e4"/>'+
+    '<path d="M0 40 L320 30 M0 110 L320 100 M0 170 L320 165 M60 0 L70 200 M140 0 L135 200 M230 0 L240 200" stroke="#fff" stroke-width="7"/>'+
+    '<path d="M0 75 C80 60 160 90 320 70" stroke="#fff" stroke-width="11"/>'+
+    '<rect x="160" y="140" width="56" height="40" rx="8" fill="#d6e2bb"/>'+
+    '<polyline points="'+PTS.map(function(p){return p.join(",")}).join(" ")+'" fill="none" stroke="#0b7574" stroke-width="3" stroke-dasharray="1 0" opacity=".55"/>';
+  PTS.forEach(function(p,i){var done=i<stopI,curr=i===stopI;
+    g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(curr?12:9)+'" fill="'+(curr?"#d4622a":done?"#9fb8b7":"#0b7574")+'" stroke="#fff" stroke-width="2.5"/>'+
+       '<text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="'+(curr?11:9)+'" font-weight="800" fill="#fff" font-family="Maven Pro,sans-serif">'+(done?"✓":i+1)+'</text>'});
+  $("#map").innerHTML=g;
+}
+function renderStop(){
+  renderMap();
+  $("#stopProg").style.width=(stopI/STOPS.length*100)+"%";
+  if(stopI>=STOPS.length){$("#stopOf").textContent="All 9 delivered";$("#stopCard").innerHTML='<div class="done" style="padding:20px 0"><div class="tick">&#10003;</div><h2 style="font-size:20px">Route done</h2><p>Bags back to Unit 4 by 6.</p></div>';return}
+  var s=STOPS[stopI];$("#stopOf").textContent="Stop "+(stopI+1)+" of "+STOPS.length;
+  $("#stopCard").innerHTML='<div class="k">Now</div><h3>'+s.n+'</h3><div class="addr">'+s.a+'</div><div class="bags">'+s.b.map(function(b){return '<span class="pill'+(b.indexOf("cold")>-1?" teal":"")+'">'+b+'</span>'}).join("")+'</div>'+(s.note?'<div class="note">'+s.note+'</div>':'')+
+    '<div class="acts"><button class="btn">Directions</button><button class="btn primary" id="delivered">Delivered</button></div>';
+  $("#delivered").onclick=function(){
+    var b=$("#delivered");b.textContent="Photo saved";b.disabled=true;
+    setTimeout(function(){
+      if(stopI===2&&!keishaDone){keishaDone=true;dayline("#custSms","2:44 PM");var m=bubble("#custSms","in","Delivered to your porch: 2 bags and 1 cold bag. Get the cold one inside soon.");var ph=document.createElement("div");ph.className="photo";m.appendChild(ph);$("#custSms").scrollTop=1e5}
+      stopI++;renderStop();
+    },450);
+  };
+}
+(function(){
+  dayline("#custSms","Tuesday 7:12 PM");
+  bubble("#custSms","in","Order 1043 is in. We'll bring it Friday afternoon.");
+  dayline("#custSms","Friday 2:31 PM");
+  bubble("#custSms","in","Andre is on the way with your order. You're 2 stops out.");
+  bubble("#custSms","out","thank you!!");
+  renderStop();
+})();
+
+/* ---------- 6. register ---------- */
+var posCat="All",ticket={eggs:1,collards:2,honey:1,soap:1},posOwner=true,tender="snap";
+function renderTiles(){
+  renderChips("#posChips",posCat,function(c){posCat=c;renderTiles()});
+  $("#tiles").innerHTML=P.filter(function(p){return posCat==="All"||p.cat===posCat}).map(function(p){return '<button class="tile" data-t="'+p.id+'" style="background:'+TINT[p.icon]+'">'+ico(p.icon)+'<b>'+p.name+'</b><span class="num">'+money(posOwner?own(p):p.price)+' · '+p.unit+'</span></button>'}).join("");
+  $$("#tiles .tile").forEach(function(b){b.onclick=function(){ticket[b.dataset.t]=(ticket[b.dataset.t]||0)+1;renderTicket()}});
+}
+function renderTicket(){
+  var ob=$("#ownerBox");
+  ob.className="ownerbox"+(posOwner?"":" off");
+  ob.innerHTML=posOwner?'<div class="badge">KM</div><div><b>Keisha M.</b><span>Owner #0218 · owner prices on</span></div><button id="ownTog">Remove</button>':'<div class="badge">?</div><div><b>No owner on this sale</b><span>Phone or owner number</span></div><button id="ownTog">Look up</button>';
+  $("#ownTog").onclick=function(){posOwner=!posOwner;renderTiles();renderTicket()};
+  var sum=0,snap=0,reg=0,h="";
+  for(var k in ticket){var p=BY[k],q=ticket[k];if(!q)continue;var u=posOwner?own(p):p.price;sum+=u*q;reg+=p.price*q;if(p.snap)snap+=u*q;
+    h+='<div class="tline"><span class="qty">'+q+'</span><span class="nm">'+p.name+'<small>'+p.farm+(p.snap?'':' · not SNAP')+'</small></span><span class="num">'+money(u*q)+'</span></div>'}
+  $("#tlines").innerHTML=h||'<p style="color:var(--muted);padding:20px 0">Tap an item to start</p>';
+  var split=tender==="snap"?'<div class="row"><span>SNAP EBT</span><span class="num">'+money(snap)+'</span></div><div class="row"><span>Card</span><span class="num">'+money(sum-snap)+'</span></div>':"";
+  $("#tfoot").innerHTML=(posOwner&&reg>sum?'<div class="row" style="color:var(--ok);font-weight:700"><span>Owner savings</span><span class="num">'+money(reg-sum)+'</span></div>':'')+
+    '<div class="row big"><span>Total</span><span class="num">'+money(sum)+'</span></div>'+split+
+    '<div class="tenders"><button class="tender'+(tender==="card"?" on":"")+'" data-x="card">Card / Tap</button><button class="tender'+(tender==="snap"?" on":"")+'" data-x="snap">SNAP + card</button><button class="tender'+(tender==="cash"?" on":"")+'" data-x="cash">Cash</button></div>'+
+    '<button class="btn primary block" id="charge"'+(sum?'':' disabled')+'>Charge '+money(sum)+'</button>';
+  $$(".tender").forEach(function(b){b.onclick=function(){tender=b.dataset.x;renderTicket()}});
+  $("#charge").onclick=function(){$("#paidMsg").textContent=(posOwner?"Receipt texted to Keisha. ":"")+money(sum)+(tender==="snap"?" · "+money(snap)+" on EBT":tender==="cash"?" in cash":" on card");$("#paid").classList.add("on")};
+}
+$("#newSale").onclick=function(){ticket={};posOwner=false;tender="card";$("#paid").classList.remove("on");renderTiles();renderTicket()};
+
+/* ---------- boot ---------- */
+renderShop();paintCart();paintOwners();renderTiles();renderTicket();renderCheckout();route();
+})();
+</script>
+</body>
+</html>
